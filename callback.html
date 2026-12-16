@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OAuth Callback</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px;
+      font: 15px system-ui, sans-serif;
+      background: #f1f5f9; color: #0f172a;
+      min-height: 100vh;
+    }
+    .card {
+      background: white; border-radius: 12px;
+      padding: 24px; max-width: 560px; margin: auto;
+      box-shadow: 0 2px 12px #0001;
+    }
+    h2 { margin: 0 0 16px; font-size: 18px; }
+    label { display: block; font-weight: 700; font-size: 13px; margin: 12px 0 4px; }
+    textarea, input {
+      width: 100%; padding: 10px;
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      font: 13px ui-monospace, monospace;
+      background: #f8fafc; resize: vertical;
+    }
+    button {
+      margin-top: 16px; width: 100%;
+      padding: 12px; border: 0; border-radius: 8px;
+      background: #075985; color: white;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    button:active { background: #0c4a6e; }
+    .ok { color: #166534; }
+    .err { color: #991b1b; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b; color: white;
+      padding: 10px 20px; border-radius: 8px;
+      font-size: 13px; opacity: 0; transition: opacity .3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<div class="toast" id="toast">Đã copy!</div>
+<script>
+  const p     = new URLSearchParams(location.search);
+  const code  = p.get('code')  || '';
+  const state = p.get('state') || '';
+  const error = p.get('error') || '';
+  const desc  = p.get('error_description') || '';
+
+  const card = document.getElementById('card');
+
+  if (code) {
+    card.innerHTML = `
+      <h2 class="ok">✅ Authorization Code nhận được</h2>
+      <label>Code</label>
+      <textarea id="code" rows="3" readonly>${code}</textarea>
+      ${state ? `<label>State</label><input id="state" readonly value="${state}">` : ''}
+      <button onclick="copy()">Copy Code</button>
+    `;
+  } else if (error) {
+    card.innerHTML = `
+      <h2 class="err">❌ ${error === 'access_denied' ? 'Từ chối liên kết' : 'Lỗi OAuth'}</h2>
+      <label>Error</label>
+      <input readonly value="${error}">
+      ${desc ? `<label>Description</label><input readonly value="${desc}">` : ''}
+      ${state ? `<label>State</label><input readonly value="${state}">` : ''}
+    `;
+  } else {
+    card.innerHTML = `
+      <h2 style="color:#64748b">⚠️ Không có callback params</h2>
+      <p style="color:#64748b;font-size:14px">Trang này nhận callback từ IBM sau khi authorize. URL cần có <code>?code=...</code></p>
+    `;
+  }
+
+  function copy() {
+    navigator.clipboard.writeText(code).then(() => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    });
+  }
+</script>
+</body>
+</html>
